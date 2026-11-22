@@ -1257,6 +1257,17 @@ class _AckDone extends StatelessWidget {
   final MessageAck ack;
   final String locale;
 
+  /// The time alone today; with the day otherwise, so that an older
+  /// acknowledgement is not read as one of today.
+  String _when(DateTime at) {
+    final now = DateTime.now();
+    final today =
+        at.year == now.year && at.month == now.month && at.day == now.day;
+    return today
+        ? DateFormat.Hm(locale).format(at)
+        : DateFormat('d MMM, HH:mm', locale).format(at);
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = S.of(context);
@@ -1275,9 +1286,7 @@ class _AckDone extends StatelessWidget {
         const SizedBox(width: 6),
         Flexible(
           child: Text(
-            ack.at == null
-                ? label
-                : '$label · ${DateFormat.Hm(locale).format(ack.at!)}',
+            ack.at == null ? label : '$label · ${_when(ack.at!)}',
             overflow: TextOverflow.ellipsis,
             style: theme.textTheme.bodySmall?.copyWith(
               color: color,

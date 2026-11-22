@@ -304,6 +304,26 @@ class AlertingTest extends TestCase
         $this->assertSame([], $late->fresh()->actionsWithAcknowledgement());
     }
 
+    public function test_an_event_firing_again_later_rings_again(): void
+    {
+        // A key reused for the same kind of alert ("gateway down") days
+        // apart: the new alert must not arrive acknowledged by the old one.
+        $event = $this->publishEvent('marecharge:parc:operer:7e1d2c3b');
+        app(AcknowledgeMessage::class)->handle($event['mine'], $event['awa']);
+        $event['mine']->forceFill(['created_at' => now()->subDays(3)])->save();
+        $event['theirs']->forceFill(['created_at' => now()->subDays(3)])->save();
+
+        $again = app(PublishMessage::class)->handle($event['bobTopic'], ['body' => 'Gateway down again', 'ack' => true, 'ack_group' => 'marecharge:parc:operer:7e1d2c3b']);
+        $this->assertFalse($again->fresh()->isAcknowledged());
+        $this->assertNotSame([], $again->fresh()->actionsWithAcknowledgement());
+
+        // Same in the topic that was acknowledged, even minutes later.
+        $first = app(PublishMessage::class)->handle($event['awaTopic'], ['body' => 'Disk full', 'ack' => true, 'ack_group' => 'marecharge:parc:operer:9a8b7c6d']);
+        app(AcknowledgeMessage::class)->handle($first, $event['awa']);
+        $next = app(PublishMessage::class)->handle($event['awaTopic'], ['body' => 'Disk full, other volume', 'ack' => true, 'ack_group' => 'marecharge:parc:operer:9a8b7c6d']);
+        $this->assertFalse($next->fresh()->isAcknowledged());
+    }
+
     public function test_acknowledgement_groups_are_limited_in_time(): void
     {
         $event = $this->publishEvent('marecharge:withdrawal:4523:5c1a9b2d');

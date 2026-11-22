@@ -140,9 +140,11 @@ class PublishMessage
     }
 
     /**
-     * A message of an acknowledgement group published after someone
-     * acknowledged the event elsewhere arrives already acknowledged: no
-     * button, no reminders.
+     * A copy of an event published after someone acknowledged another copy
+     * in another topic arrives already acknowledged: no button, no
+     * reminders. Only copies published together count (see
+     * ACK_GROUP_INHERIT_MINUTES): a key reused days later, or in the same
+     * topic, is a new alert.
      */
     protected function inheritAcknowledgement(Message $message): void
     {
@@ -153,8 +155,9 @@ class PublishMessage
         $done = Message::query()
             ->where('ack_group', $message->ack_group)
             ->whereKeyNot($message->id)
+            ->where('topic_id', '!=', $message->topic_id)
             ->whereNotNull('acknowledged_at')
-            ->where('created_at', '>=', now()->subDays(Message::ACK_GROUP_WINDOW_DAYS))
+            ->where('created_at', '>=', now()->subMinutes(Message::ACK_GROUP_INHERIT_MINUTES))
             ->latest('acknowledged_at')
             ->first();
 

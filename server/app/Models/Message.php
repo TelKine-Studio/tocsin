@@ -34,6 +34,14 @@ class Message extends Model
     /** Messages of an acknowledgement group older than this are left alone. */
     public const ACK_GROUP_WINDOW_DAYS = 7;
 
+    /**
+     * A message of a group arrives already acknowledged only when an
+     * acknowledged copy was published this recently in another topic: the
+     * copies of one event leave together. Later, the same key means the
+     * event fired again, and the new alert must ring.
+     */
+    public const ACK_GROUP_INHERIT_MINUTES = 15;
+
     /** "acknowledged_name" of alerts closed by their "resolved" notification. */
     public const RESOLVED = ':resolved';
 

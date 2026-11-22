@@ -57,7 +57,7 @@ Then, when someone acknowledges one of these messages:
 
 - every message of the group still waiting is acknowledged with it, whatever its topic or its owner, and its reminders stop;
 - the subscribers of each message receive "✓ Acknowledged by Awa" on their own alert, except whoever acknowledged;
-- a message of the group published later arrives already acknowledged (no button, no reminders).
+- a copy published in another topic within 15 minutes of an acknowledged one arrives already acknowledged (no button, no reminders). Later, or in the same topic, the same key is a new alert that rings: use one key per event, not per kind of alert.
 
 Rules:
 
